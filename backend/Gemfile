@@ -9,6 +9,9 @@ gem "puma", "~> 8.2"
 # Handle Cross-Origin Resource Sharing (CORS) for the React frontend
 gem "rack-cors", "~> 3.0"
 
+# Hashes the passwords (has_secure_password)
+gem "bcrypt", "~> 3.1"
+
 # Reduces boot times through caching; required in config/boot.rb
 gem "bootsnap", require: false
 

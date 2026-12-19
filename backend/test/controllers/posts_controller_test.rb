@@ -1,15 +1,20 @@
 require "test_helper"
 
 class PostsControllerTest < ActionDispatch::IntegrationTest
-  setup { @post = Post.create!(title: "First", content: "Hello") }
+  setup do
+    @user = create_user
+    @post = @user.posts.create!(title: "First", content: "Hello")
+    log_in @user
+  end
 
   test "lists posts from newest to oldest" do
-    newer = Post.create!(title: "Second", content: "Hi")
+    newer = @user.posts.create!(title: "Second", content: "Hi")
     get posts_path
 
     assert_response :success
     assert_equal [ newer.id, @post.id ], json.pluck("id")
-    assert_equal %w[content created_at id image_url title updated_at], json.first.keys.sort
+    assert_equal({ "id" => @user.id, "name" => "Alice" }, json.first["author"])
+    assert_equal %w[author content created_at id image_url title updated_at], json.first.keys.sort
   end
 
   test "creates a post and serves its image" do
@@ -77,6 +82,47 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
 
     patch post_path(@post), params: { title: "Again" }
     assert_response :too_many_requests
+  end
+
+  test "shows posts to visitors but does not let them write" do
+    delete session_path
+
+    get post_path(@post)
+    assert_response :success
+    assert_no_difference("Post.count") do
+      post posts_path, params: { title: "New", content: "Body" }
+      assert_response :unauthorized
+      delete post_path(@post)
+      assert_response :unauthorized
+    end
+    patch post_path(@post), params: { title: "Changed" }
+    assert_response :unauthorized
+  end
+
+  test "does not let a user change the posts of others or posts without an owner" do
+    log_in create_user("Bob")
+    orphan = @user.posts.create!(title: "Old", content: "From before accounts")
+    orphan.update!(user: nil)
+
+    [ @post, orphan ].each do |target|
+      patch post_path(target), params: { title: "Stolen" }
+      assert_response :forbidden
+      delete post_path(target)
+      assert_response :forbidden
+      assert_not_equal "Stolen", target.reload.title
+    end
+  end
+
+  test "ignores an owner sent by the client" do
+    bob = create_user("Bob")
+    post posts_path, params: { title: "Mine", content: "Body", user_id: bob.id }
+    assert_equal @user.id, json.dig("author", "id")
+  end
+
+  test "rejects writes from other origins" do
+    delete post_path(@post), headers: { "Origin" => "https://evil.example" }
+    assert_response :forbidden
+    assert Post.exists?(@post.id)
   end
 
   test "allows only the configured origins" do

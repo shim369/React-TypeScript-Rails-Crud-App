@@ -3,6 +3,8 @@ Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
 
   scope :api do
+    resource :registration, only: :create
+    resource :session, only: %i[show create destroy]
     resources :posts, only: %i[index create show update destroy]
 
     # The only Active Storage endpoint. The default routes are turned off in

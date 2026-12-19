@@ -1,4 +1,8 @@
 class ApplicationController < ActionController::API
+  include Authentication
+
+  TOO_MANY_REQUESTS = -> { render_errors "Too many requests. Please try again later.", status: :too_many_requests }
+
   rescue_from ActiveRecord::RecordNotFound do
     render_errors "Not found", status: :not_found
   end

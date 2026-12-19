@@ -2,13 +2,19 @@ class Post < ApplicationRecord
   IMAGE_TYPES = %w[image/png image/jpeg image/webp image/gif].freeze
   MAX_IMAGE_SIZE = 5.megabytes
 
+  # Posts written before accounts existed have no owner, and nobody can edit them.
+  belongs_to :user, optional: true
   has_one_attached :image
+
+  validates :user, presence: true, on: :create
 
   validates :title, presence: true, length: { maximum: 255 }
   validates :content, presence: true, length: { maximum: 10_000 }
   validate :image_must_be_safe
 
   scope :newest_first, -> { order(created_at: :desc, id: :desc) }
+
+  def author = user && UserSerializer.public(user)
 
   def image_url
     return unless image.attached?
@@ -18,7 +24,7 @@ class Post < ApplicationRecord
 
   # The fields the API exposes
   def serializable_hash(_options = nil)
-    super(only: %i[id title content created_at updated_at], methods: :image_url)
+    super(only: %i[id title content created_at updated_at], methods: %i[author image_url])
   end
 
   private

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { deletePost, errorMessages, fetchPosts } from "../api/posts";
+import { errorMessages } from "../api/client";
+import { deletePost, fetchPosts } from "../api/posts";
 import type { Post } from "../types/post";
 import { PlusIcon } from "./icons";
 import PostCard from "./PostCard";
@@ -36,8 +37,8 @@ function PostList() {
     if (!window.confirm("Delete this post?")) return;
     try {
       await deletePost(post.id);
-    } catch {
-      toast("Could not delete the post.");
+    } catch (reason) {
+      toast(errorMessages(reason)[0]!);
       return;
     }
     setRemoving((ids) => [...ids, post.id]);

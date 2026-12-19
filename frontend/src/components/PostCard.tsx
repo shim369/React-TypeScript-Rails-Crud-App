@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { excerpt, formatDate } from "../lib/format";
 import type { Post } from "../types/post";
+import { useAuth } from "./Auth";
 import { ArrowRightIcon, EditIcon, TrashIcon } from "./icons";
 import PostImage from "./PostImage";
 import Reveal from "./Reveal";
@@ -13,6 +14,7 @@ interface PostCardProps {
 }
 
 function PostCard({ post, index, removing, onDelete }: PostCardProps) {
+  const { user } = useAuth();
   const href = `/posts/${post.id}`;
 
   return (
@@ -24,7 +26,7 @@ function PostCard({ post, index, removing, onDelete }: PostCardProps) {
         <div className="meta">
           <time dateTime={post.created_at}>{formatDate(post.created_at)}</time>
           <span>·</span>
-          <span>#{post.id}</span>
+          <span>{post.author?.name ?? `#${post.id}`}</span>
         </div>
         <h3>
           <Link to={href}>{post.title}</Link>
@@ -37,14 +39,21 @@ function PostCard({ post, index, removing, onDelete }: PostCardProps) {
               <ArrowRightIcon />
             </span>
           </Link>
-          <span className="acts">
-            <Link to={`${href}/edit`} aria-label={`Edit: ${post.title}`}>
-              <EditIcon />
-            </Link>
-            <button type="button" aria-label={`Delete: ${post.title}`} disabled={removing} onClick={() => onDelete(post)}>
-              <TrashIcon />
-            </button>
-          </span>
+          {user && user.id === post.author?.id && (
+            <span className="acts">
+              <Link to={`${href}/edit`} aria-label={`Edit: ${post.title}`}>
+                <EditIcon />
+              </Link>
+              <button
+                type="button"
+                aria-label={`Delete: ${post.title}`}
+                disabled={removing}
+                onClick={() => onDelete(post)}
+              >
+                <TrashIcon />
+              </button>
+            </span>
+          )}
         </div>
       </div>
     </Reveal>

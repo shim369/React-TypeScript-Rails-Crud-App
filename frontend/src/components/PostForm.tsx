@@ -1,7 +1,7 @@
 import type { ChangeEvent, SubmitEvent } from "react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { errorMessages } from "../api/posts";
+import { errorMessages } from "../api/client";
 import type { Post, PostInput } from "../types/post";
 
 // Keep in step with backend/app/models/post.rb, which makes the final decision.

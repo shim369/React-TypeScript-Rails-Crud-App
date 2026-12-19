@@ -16,7 +16,8 @@ React(TypeScript)のフロントエンドと、Rails の API モードで作っ�
 
 | メソッド | パス | 内容 |
 |---|---|---|
-| GET | `/api/posts` | 一覧 |
+| GET | `/api/posts?q=&page=` | 検索と一覧(1ページ9件) |
+| GET | `/api/posts/suggestions?q=` | 予測検索の候補(タイトル) |
 | GET | `/api/posts/{id}` | 1件取得 |
 | POST | `/api/posts` | 作成(要ログイン) |
 | PATCH / PUT | `/api/posts/{id}` | 自分の投稿を更新(要ログイン) |

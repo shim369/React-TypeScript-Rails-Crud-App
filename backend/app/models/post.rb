@@ -1,6 +1,9 @@
 class Post < ApplicationRecord
   IMAGE_TYPES = %w[image/png image/jpeg image/webp image/gif].freeze
   MAX_IMAGE_SIZE = 5.megabytes
+  PER_PAGE = 9
+  MAX_SUGGESTIONS = 8
+  MAX_QUERY_LENGTH = 100
 
   # Posts written before accounts existed have no owner, and nobody can edit them.
   belongs_to :user, optional: true
@@ -13,6 +16,33 @@ class Post < ApplicationRecord
   validate :image_must_be_safe
 
   scope :newest_first, -> { order(created_at: :desc, id: :desc) }
+
+  class << self
+    # Posts that contain every word of the query in the title or the content
+    def search(query)
+      words_in(query).reduce(all) do |posts, word|
+        posts.where(contains(:title, word).or(contains(:content, word)))
+      end
+    end
+
+    # Posts for the predictive search, with titles that start with the query first
+    def suggest(query)
+      words = words_in(query)
+      return none if words.empty?
+
+      starts_with = arel_table[:title].matches("#{sanitize_sql_like(words.join(" "))}%", "\\")
+      words.reduce(all) { |posts, word| posts.where(contains(:title, word)) }
+        .order(Arel::Nodes::Case.new.when(starts_with, 0).else(1)).newest_first.limit(MAX_SUGGESTIONS)
+    end
+
+    private
+
+    # Full-width spaces separate words too.
+    def words_in(query) = query.to_s.first(MAX_QUERY_LENGTH).delete("\0").split(/[[:space:]]+/).reject(&:empty?)
+
+    # LIKE with the wildcards in the word escaped
+    def contains(column, word) = arel_table[column].matches("%#{sanitize_sql_like(word)}%", "\\")
+  end
 
   def author = user && UserSerializer.public(user)
 

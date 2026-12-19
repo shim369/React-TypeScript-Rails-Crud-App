@@ -16,7 +16,8 @@ The frontend and backend live together in this repository under `frontend/` and 
 
 | Method | Path | Description |
 |---|---|---|
-| GET | `/api/posts` | List posts |
+| GET | `/api/posts?q=&page=` | Search and list posts, 9 a page |
+| GET | `/api/posts/suggestions?q=` | Titles for the predictive search |
 | GET | `/api/posts/{id}` | Get a post |
 | POST | `/api/posts` | Create a post (login) |
 | PATCH / PUT | `/api/posts/{id}` | Update your own post (login) |

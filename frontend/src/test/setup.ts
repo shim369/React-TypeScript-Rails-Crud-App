@@ -10,6 +10,7 @@ vi.stubGlobal("IntersectionObserver", class {
 });
 vi.stubGlobal("matchMedia", () => ({ matches: true }));
 vi.stubGlobal("scrollTo", () => {});
+Element.prototype.scrollIntoView = () => {};
 URL.createObjectURL = () => "blob:preview";
 URL.revokeObjectURL = () => {};
 

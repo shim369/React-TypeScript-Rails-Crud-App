@@ -9,6 +9,7 @@ import type { Post } from "./types/post";
 vi.mock("./api/posts", async (importOriginal) => ({
   ...(await importOriginal<typeof api>()),
   fetchPosts: vi.fn(),
+  fetchSuggestions: vi.fn(),
   fetchPost: vi.fn(),
   createPost: vi.fn(),
   updatePost: vi.fn(),
@@ -29,6 +30,8 @@ const post: Post = {
   updated_at: "2024-05-11T00:00:00Z",
 };
 
+const pageOf = (posts: Post[], rest = {}) => ({ posts, page: 1, pages: 1, total: posts.length, ...rest });
+
 const open = (path: string) =>
   render(
     <MemoryRouter initialEntries={[path]}>
@@ -39,7 +42,8 @@ const open = (path: string) =>
 beforeEach(() => {
   vi.resetAllMocks();
   vi.mocked(auth.fetchCurrentUser).mockResolvedValue(user);
-  vi.mocked(api.fetchPosts).mockResolvedValue([post]);
+  vi.mocked(api.fetchPosts).mockResolvedValue(pageOf([post]));
+  vi.mocked(api.fetchSuggestions).mockResolvedValue([]);
   vi.mocked(api.fetchPost).mockResolvedValue(post);
 });
 
@@ -64,6 +68,7 @@ test("deletes a post only after confirmation", async () => {
   fireEvent.click(button);
   expect(api.deletePost).not.toHaveBeenCalled();
 
+  vi.mocked(api.fetchPosts).mockResolvedValue(pageOf([]));
   fireEvent.click(button);
   expect(await screen.findByText("No posts yet")).toBeInTheDocument();
   expect(confirm).toHaveBeenCalledTimes(2);
@@ -129,4 +134,51 @@ test("does not open the edit form for someone else's post", async () => {
   vi.mocked(auth.fetchCurrentUser).mockResolvedValue({ ...user, id: 2 });
   open("/posts/7/edit");
   expect(await screen.findByText("You can only edit your own posts.")).toBeInTheDocument();
+});
+
+const lastSearch = () => vi.mocked(api.fetchPosts).mock.lastCall![0];
+
+test("searches from the box and keeps the search when changing pages", async () => {
+  vi.mocked(api.fetchPosts).mockResolvedValue(pageOf([post], { pages: 3, total: 20 }));
+  open("/");
+  fireEvent.change(await screen.findByRole("combobox"), { target: { value: " rails " } });
+  fireEvent.submit(screen.getByRole("search"));
+  expect(await screen.findByText(/20 results for “rails”/)).toBeInTheDocument();
+  expect(lastSearch()).toEqual({ query: "rails", page: 1 });
+
+  fireEvent.click(screen.getByRole("link", { name: "Page 3" }));
+  await waitFor(() => expect(lastSearch()).toEqual({ query: "rails", page: 3 }));
+});
+
+test("suggests titles while typing and opens the chosen one", async () => {
+  vi.mocked(api.fetchSuggestions).mockResolvedValue([
+    { id: 3, title: "Rails guide" },
+    { id: 7, title: "Learning Rails" },
+  ]);
+  open("/");
+  const box = await screen.findByRole("combobox");
+  for (const value of ["r", "ra", "rai"]) fireEvent.change(box, { target: { value } });
+
+  const options = await screen.findAllByRole("option");
+  expect(options[0]!.querySelector("mark")).toHaveTextContent("Rai");
+  expect(api.fetchSuggestions).toHaveBeenCalledTimes(1);
+
+  fireEvent.keyDown(box, { key: "ArrowDown" });
+  fireEvent.keyDown(box, { key: "ArrowDown" });
+  expect(box).toHaveAttribute("aria-activedescendant", options[1]!.id);
+  fireEvent.submit(screen.getByRole("search"));
+  await waitFor(() => expect(api.fetchPost).toHaveBeenCalledWith("7", expect.anything()));
+});
+
+test("waits for the IME before asking for suggestions", async () => {
+  open("/");
+  const box = await screen.findByRole("combobox");
+  fireEvent.compositionStart(box);
+  fireEvent.change(box, { target: { value: "にんしょう" } });
+  await new Promise((resolve) => setTimeout(resolve, 250));
+  expect(api.fetchSuggestions).not.toHaveBeenCalled();
+
+  fireEvent.change(box, { target: { value: "認証" } });
+  fireEvent.compositionEnd(box);
+  await waitFor(() => expect(api.fetchSuggestions).toHaveBeenCalledWith("認証", expect.anything()));
 });

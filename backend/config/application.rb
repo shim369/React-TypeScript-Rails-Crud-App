@@ -32,5 +32,22 @@ module Backend
     config.active_storage.variant_processor = :disabled
     config.active_storage.analyzers = []
     config.active_storage.previewers = []
+
+    # Settings from the environment (see .env.example). The fallbacks are for
+    # local use only: production fails on boot when a variable is missing.
+    env = lambda do |name, fallback|
+      Rails.env.production? ? ENV.fetch(name) : ENV.fetch(name, fallback)
+    end
+
+    # Origins that may call the API from a browser
+    config.x.frontend_origins = env.call("FRONTEND_ORIGINS", "http://localhost:3000").split(",").map(&:strip)
+
+    # Public URL of this API, used to build image URLs
+    config.x.app_base_url = URI.parse(env.call("APP_BASE_URL", "http://127.0.0.1:5001"))
+    routes.default_url_options = {
+      protocol: config.x.app_base_url.scheme,
+      host: config.x.app_base_url.host,
+      port: config.x.app_base_url.port
+    }
   end
 end

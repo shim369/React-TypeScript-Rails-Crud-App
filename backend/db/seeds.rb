@@ -16,10 +16,8 @@ end
   [ "2024-05-15", "Typing posts with TypeScript", "Share a Post interface across list, detail, create and edit pages.", "ts.png" ],
   [ "2024-05-16", "Running the backend in Docker", "Use the generated Dockerfile to boot Puma with SQLite.", "docker.png" ]
 ].each do |date, title, content, image|
-  Post.find_or_create_by!(title: title, user: [ demo, nil ]) do |post|
-    post.user = demo
-    post.content = content
-    post.created_at = date
-    post.image.attach(io: File.open(Rails.root.join("db/seeds", image)), filename: image) if image
-  end.then { |post| post.update!(user: demo) unless post.user }
+  # Adopts the sample posts that were added before accounts existed.
+  post = Post.find_by(title: title, user: [ demo, nil ]) || Post.new(title: title, content: content, created_at: date)
+  post.image.attach(io: File.open(Rails.root.join("db/seeds", image)), filename: image) if image && post.new_record?
+  post.update!(user: demo)
 end

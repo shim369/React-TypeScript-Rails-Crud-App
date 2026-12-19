@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import CardBase from "../components/CardBase";
-import { PostTypes } from "../../types/postTypes";
+import { PostTypes } from "../types/post";
 
 function Post() {
   const [posts, setPosts] = useState<PostTypes[]>([]);

@@ -1,7 +1,7 @@
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router";
 import { useEffect, useState } from "react";
 import axios from "axios";
-import { PostTypes } from "../../types/postTypes";
+import { PostTypes } from "../types/post";
 
 function PostDetail() {
   const navigate = useNavigate();

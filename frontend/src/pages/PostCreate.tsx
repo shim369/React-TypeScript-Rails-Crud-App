@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { PostTypes } from "../../types/postTypes";
+import { PostTypes } from "../types/post";
 import axios from "axios";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 function PostCreate() {
   const [errors, setErrors] = useState<string[]>([]);

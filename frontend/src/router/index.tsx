@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route } from "react-router";
 import Post from "../pages/Post";
 import PostDetail from "../pages/PostDetail";
 import PostCreate from "../pages/PostCreate";

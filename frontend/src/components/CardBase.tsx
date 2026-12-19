@@ -1,7 +1,7 @@
 import Button from "react-bootstrap/Button";
 import Card from "react-bootstrap/Card";
-import { PostTypes } from "../../types/postTypes";
-import { Link } from "react-router-dom";
+import { PostTypes } from "../types/post";
+import { Link } from "react-router";
 
 interface CardProps {
   post: PostTypes;

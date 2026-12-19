@@ -1,9 +1,13 @@
-import React from 'react';
-import { render, screen } from '@testing-library/react';
-import App from './App';
+import { render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
+import { expect, test } from "vitest";
+import App from "./App";
 
-test('renders learn react link', () => {
-  render(<App />);
-  const h1 = screen.getByText(/React Rails Crud App/i);
-  expect(h1).toBeInTheDocument();
+test("renders the brand", () => {
+  render(
+    <MemoryRouter initialEntries={["/posts/create"]}>
+      <App />
+    </MemoryRouter>
+  );
+  expect(screen.getByText(/React Rails Crud App/i)).toBeInTheDocument();
 });

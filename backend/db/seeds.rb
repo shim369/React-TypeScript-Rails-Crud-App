@@ -1,6 +1,6 @@
 # Sample posts for local development. Safe to run more than once.
 # Load them with: bin/rails db:seed
-return if Rails.env.production?
+return unless Rails.env.development?
 
 [
   [ "2024-05-11", "Getting started with Rails API mode", "Generate a lean Rails app with --api, add a Post model and expose JSON endpoints.", "rails.png" ],

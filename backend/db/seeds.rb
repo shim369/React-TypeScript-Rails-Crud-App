@@ -1,9 +1,18 @@
-# This file should ensure the existence of records required to run the application in every environment (production,
-# development, test). The code here should be idempotent so that it can be executed at any point in every environment.
-# The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
-#
-# Example:
-#
-#   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
-#     MovieGenre.find_or_create_by!(name: genre_name)
-#   end
+# Sample posts for local development. Safe to run more than once.
+# Load them with: bin/rails db:seed
+return if Rails.env.production?
+
+[
+  [ "2024-05-11", "Getting started with Rails API mode", "Generate a lean Rails app with --api, add a Post model and expose JSON endpoints.", "rails.png" ],
+  [ "2024-05-12", "Calling the API from React", "Fetch posts with axios in useEffect, type them with TypeScript and render a card grid.", nil ],
+  [ "2024-05-13", "Configuring CORS", "Allow the React dev server to talk to Rails on port 5001 with rack-cors.", nil ],
+  [ "2024-05-14", "Uploading images with Active Storage", "Send multipart FormData from React and attach the file to a post on the Rails side.", "storage.png" ],
+  [ "2024-05-15", "Typing posts with TypeScript", "Share a Post interface across list, detail, create and edit pages.", "ts.png" ],
+  [ "2024-05-16", "Running the backend in Docker", "Use the generated Dockerfile to boot Puma with SQLite.", "docker.png" ]
+].each do |date, title, content, image|
+  Post.find_or_create_by!(title: title) do |post|
+    post.content = content
+    post.created_at = date
+    post.image.attach(io: File.open(Rails.root.join("db/seeds", image)), filename: image) if image
+  end
+end

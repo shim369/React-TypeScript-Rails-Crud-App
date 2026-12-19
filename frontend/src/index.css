@@ -232,7 +232,8 @@ footer .r a:hover{color:var(--ink)}
 @media (max-width:860px){
   .hero{padding-bottom:90px}
   .hero .wrap{grid-template-columns:1fr}
-  .stage{justify-self:center;margin-top:10px}
+  .hero{padding-top:12px}
+  .stage{order:-1;justify-self:center;max-width:460px}
   .links .lnk:not(.keep),.who{display:none}
 }
 @media (max-width:480px){

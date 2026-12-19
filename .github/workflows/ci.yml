@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+  schedule:
+    # Every Monday, to catch new advisories even when nothing is pushed
+    - cron: "0 0 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      RAILS_ENV: test
+      CI: "true"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          working-directory: backend
+          bundler-cache: true
+      - name: Test
+        run: |
+          bin/rails db:prepare
+          bin/rails test
+      - name: Scan the code
+        if: ${{ !cancelled() }}
+        run: bin/brakeman --no-pager --quiet
+      - name: Scan the gems
+        if: ${{ !cancelled() }}
+        run: bin/bundler-audit check --update
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - name: Build
+        run: |
+          cp .env.example .env
+          npm run build
+      - name: Scan the packages
+        if: ${{ !cancelled() }}
+        run: npm audit

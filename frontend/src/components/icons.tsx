@@ -46,3 +46,15 @@ export const TrashIcon = () => (
     <path d="M3 4h8M5.5 4V2.5h3V4M4 4l.6 8h4.8L10 4" {...stroke} strokeWidth="1.5" />
   </svg>
 );
+
+export const SearchIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+    <path d="M7 12.5a5.5 5.5 0 100-11 5.5 5.5 0 000 11zM11 11l3.5 3.5" {...stroke} strokeWidth="1.8" />
+  </svg>
+);
+
+export const CloseIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+    <path d="M3.5 3.5l7 7M10.5 3.5l-7 7" {...stroke} strokeWidth="1.8" />
+  </svg>
+);

@@ -11,6 +11,19 @@ export interface Post {
   updated_at: string;
 }
 
+/** One page of the post list. */
+export interface PostPage {
+  posts: Post[];
+  page: number;
+  pages: number;
+  total: number;
+}
+
+export interface Suggestion {
+  id: number;
+  title: string;
+}
+
 export interface PostInput {
   title: string;
   content: string;

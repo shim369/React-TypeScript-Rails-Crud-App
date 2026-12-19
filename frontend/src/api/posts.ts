@@ -1,4 +1,4 @@
-import type { Post, PostInput } from "../types/post";
+import type { Post, PostInput, PostPage, Suggestion } from "../types/post";
 import { client } from "./client";
 
 function toFormData({ title, content, image }: PostInput) {
@@ -9,8 +9,12 @@ function toFormData({ title, content, image }: PostInput) {
   return data;
 }
 
-export async function fetchPosts(signal?: AbortSignal) {
-  return (await client.get<Post[]>("/posts", { signal })).data;
+export async function fetchPosts({ query, page }: { query: string; page: number }, signal?: AbortSignal) {
+  return (await client.get<PostPage>("/posts", { params: { q: query || undefined, page }, signal })).data;
+}
+
+export async function fetchSuggestions(query: string, signal?: AbortSignal) {
+  return (await client.get<Suggestion[]>("/posts/suggestions", { params: { q: query }, signal })).data;
 }
 
 export async function fetchPost(id: string, signal?: AbortSignal) {

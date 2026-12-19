@@ -2,8 +2,6 @@
 
 [English](README.md) | **日本語**
 
-![スクリーンショット](docs/screenshot.png)
-
 React(TypeScript)のフロントエンドと、Rails の API モードで作った投稿(タイトル・本文・画像)の CRUD アプリです。
 投稿の閲覧と検索は誰でもできます。ユーザー登録をすると、投稿の作成と、自分の投稿の編集・削除ができます。
 1つのリポジトリに `frontend/` と `backend/` を置いています。

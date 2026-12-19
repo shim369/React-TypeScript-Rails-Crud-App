@@ -2,8 +2,6 @@
 
 **English** | [日本語](README.ja.md)
 
-![Screenshot](docs/screenshot.png)
-
 A CRUD app for posts (title, body and image) with a React (TypeScript) frontend and a Rails API-mode backend.
 Anyone can read and search the posts. Users who sign up can write posts, and edit or delete their own.
 The frontend and backend live together in this repository under `frontend/` and `backend/`.

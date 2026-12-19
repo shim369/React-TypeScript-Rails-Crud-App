@@ -1,13 +1,13 @@
 class PostsController < ApplicationController
-  TOO_MANY_REQUESTS = -> { render_errors "Too many requests. Please try again later.", status: :too_many_requests }
-
   rate_limit to: 300, within: 1.minute, name: "read", only: %i[index show], with: TOO_MANY_REQUESTS
   rate_limit to: 30, within: 1.minute, name: "write", only: %i[create update destroy], with: TOO_MANY_REQUESTS
 
+  before_action :require_login, only: %i[create update destroy]
   before_action :set_post, only: %i[show update destroy]
+  before_action :require_owner, only: %i[update destroy]
 
   def index
-    render json: Post.with_attached_image.newest_first
+    render json: Post.with_attached_image.includes(:user).newest_first
   end
 
   def show
@@ -15,7 +15,7 @@ class PostsController < ApplicationController
   end
 
   def create
-    post = Post.new(post_params)
+    post = current_user.posts.new(post_params)
     if post.save
       render json: post, status: :created
     else
@@ -40,6 +40,10 @@ class PostsController < ApplicationController
 
   def set_post
     @post = Post.find(params[:id])
+  end
+
+  def require_owner
+    render_errors "You can only change your own posts.", status: :forbidden unless @post.user == current_user
   end
 
   def post_params

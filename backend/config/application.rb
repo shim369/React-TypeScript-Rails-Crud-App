@@ -26,6 +26,7 @@ module Backend
 
     # Only loads a smaller set of middleware suitable for API only apps.
     config.api_only = true
+    config.middleware.use ActionDispatch::Cookies
 
     # Uploaded images are served as they are: no variants and no analysis, so
     # untrusted files never reach an image processing library.
@@ -44,7 +45,7 @@ module Backend
     config.x.frontend_origins = env.call("FRONTEND_ORIGINS", "http://localhost:3000").split(",").map(&:strip)
 
     # Public URL of this API, used to build image URLs
-    config.x.app_base_url = URI.parse(env.call("APP_BASE_URL", "http://127.0.0.1:5001"))
+    config.x.app_base_url = URI.parse(env.call("APP_BASE_URL", "http://localhost:5001"))
     routes.default_url_options = {
       protocol: config.x.app_base_url.scheme,
       host: config.x.app_base_url.host,

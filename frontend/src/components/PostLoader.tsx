@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
-import { errorMessages, fetchPost, isNotFound } from "../api/posts";
+import { errorMessages, isNotFound } from "../api/client";
+import { fetchPost } from "../api/posts";
 import type { Post } from "../types/post";
 import Page from "./Page";
 

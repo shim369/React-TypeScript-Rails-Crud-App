@@ -2,6 +2,12 @@
 # Load them with: bin/rails db:seed
 return unless Rails.env.development?
 
+# Log in with this account to edit the sample posts.
+demo = User.find_or_create_by!(email_address: "demo@example.com") do |user|
+  user.name = "Demo User"
+  user.password = "demo-password-123"
+end
+
 [
   [ "2024-05-11", "Getting started with Rails API mode", "Generate a lean Rails app with --api, add a Post model and expose JSON endpoints.", "rails.png" ],
   [ "2024-05-12", "Calling the API from React", "Fetch posts with axios in useEffect, type them with TypeScript and render a card grid.", nil ],
@@ -10,9 +16,10 @@ return unless Rails.env.development?
   [ "2024-05-15", "Typing posts with TypeScript", "Share a Post interface across list, detail, create and edit pages.", "ts.png" ],
   [ "2024-05-16", "Running the backend in Docker", "Use the generated Dockerfile to boot Puma with SQLite.", "docker.png" ]
 ].each do |date, title, content, image|
-  Post.find_or_create_by!(title: title) do |post|
+  Post.find_or_create_by!(title: title, user: [ demo, nil ]) do |post|
+    post.user = demo
     post.content = content
     post.created_at = date
     post.image.attach(io: File.open(Rails.root.join("db/seeds", image)), filename: image) if image
-  end
+  end.then { |post| post.update!(user: demo) unless post.user }
 end

@@ -7,15 +7,16 @@ interface PageProps {
   kicker?: string;
   backTo?: string;
   backLabel?: string;
+  size?: "normal" | "small";
   children?: ReactNode;
 }
 
 /** Layout shared by every page except the top page. */
-function Page({ title, kicker, backTo = "/#posts", backLabel = "All posts", children }: PageProps) {
+function Page({ title, kicker, backTo = "/#posts", backLabel = "All posts", size = "normal", children }: PageProps) {
   return (
     <main className="page">
       <title>{`${title} | React × Rails`}</title>
-      <div className="wrap narrow">
+      <div className={`wrap ${size === "small" ? "slim" : "narrow"}`}>
         <Link className="back" to={backTo}>
           <ArrowLeftIcon />
           {backLabel}

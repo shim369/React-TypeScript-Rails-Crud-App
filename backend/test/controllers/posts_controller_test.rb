@@ -12,9 +12,47 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     get posts_path
 
     assert_response :success
-    assert_equal [ newer.id, @post.id ], json.pluck("id")
-    assert_equal({ "id" => @user.id, "name" => "Alice" }, json.first["author"])
-    assert_equal %w[author content created_at id image_url title updated_at], json.first.keys.sort
+    assert_equal [ newer.id, @post.id ], json["posts"].pluck("id")
+    assert_equal({ "id" => @user.id, "name" => "Alice" }, json["posts"].first["author"])
+    assert_equal %w[author content created_at id image_url title updated_at], json["posts"].first.keys.sort
+  end
+
+  test "splits the list into pages" do
+    10.times { |i| @user.posts.create!(title: "Post #{i}", content: "Body") }
+
+    get posts_path
+    assert_equal [ 9, 1, 2, 11 ], [ json["posts"].size, *json.values_at("page", "pages", "total") ]
+    get posts_path(page: 2)
+    assert_equal [ "Post 0", "First" ], json["posts"].pluck("title")
+    { 99 => 2, -1 => 1, "x" => 1 }.each do |page, shown|
+      get posts_path(page: page)
+      assert_equal shown, json["page"]
+    end
+  end
+
+  test "searches the title and the content for every word" do
+    @user.posts.create!(title: "Rails の認証", content: "ログイン機能")
+    @user.posts.create!(title: "100% Ruby", content: "snake_case")
+
+    { "rails" => 1, "認証" => 1, "rails ログイン" => 1, "rails\u3000ログイン" => 1, "rails hello" => 0, "100%" => 1, "%" => 1, "_" => 1,
+      "' OR 1=1 --" => 0, "" => 3 }.each do |query, total|
+      get posts_path(q: query)
+      assert_equal total, json["total"], query
+    end
+    get posts_path(q: { a: 1 })
+    assert_response :success
+  end
+
+  test "suggests titles, with those that start with the query first" do
+    @user.posts.create!(title: "Rails guide", content: "Body")
+    @user.posts.create!(title: "Learning Rails", content: "Body")
+    @user.posts.create!(title: "Other", content: "About Rails")
+
+    get suggestions_posts_path(q: "rail")
+    assert_equal [ "Rails guide", "Learning Rails" ], json.pluck("title")
+    assert_equal %w[id title], json.first.keys
+    get suggestions_posts_path(q: " ")
+    assert_equal [], json
   end
 
   test "creates a post and serves its image" do

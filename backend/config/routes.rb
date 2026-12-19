@@ -5,7 +5,9 @@ Rails.application.routes.draw do
   scope :api do
     resource :registration, only: :create
     resource :session, only: %i[show create destroy]
-    resources :posts, only: %i[index create show update destroy]
+    resources :posts, only: %i[index create show update destroy] do
+      get :suggestions, on: :collection
+    end
 
     # The only Active Storage endpoint. The default routes are turned off in
     # config/application.rb because they include anonymous direct uploads.

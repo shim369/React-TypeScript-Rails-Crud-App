@@ -1,5 +1,6 @@
 class PostsController < ApplicationController
   rate_limit to: 300, within: 1.minute, name: "read", only: %i[index show], with: TOO_MANY_REQUESTS
+  rate_limit to: 120, within: 1.minute, name: "suggest", only: :suggestions, with: TOO_MANY_REQUESTS
   rate_limit to: 30, within: 1.minute, name: "write", only: %i[create update destroy], with: TOO_MANY_REQUESTS
 
   before_action :require_login, only: %i[create update destroy]
@@ -7,7 +8,20 @@ class PostsController < ApplicationController
   before_action :require_owner, only: %i[update destroy]
 
   def index
-    render json: Post.with_attached_image.includes(:user).newest_first
+    posts = Post.search(query)
+    total = posts.count
+    pages = [ total.fdiv(Post::PER_PAGE).ceil, 1 ].max
+    page = params[:page].to_s.to_i.clamp(1, pages)
+
+    render json: {
+      posts: posts.with_attached_image.includes(:user).newest_first.limit(Post::PER_PAGE).offset((page - 1) * Post::PER_PAGE),
+      page: page, pages: pages, total: total
+    }
+  end
+
+  # Titles for the predictive search
+  def suggestions
+    render json: Post.suggest(query).pluck(:id, :title).map { |id, title| { id: id, title: title } }
   end
 
   def show
@@ -37,6 +51,8 @@ class PostsController < ApplicationController
   end
 
   private
+
+  def query = params[:q].to_s
 
   def set_post
     @post = Post.find(params[:id])

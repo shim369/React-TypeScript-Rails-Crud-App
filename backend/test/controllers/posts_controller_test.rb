@@ -43,13 +43,14 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test "suggests titles, with those that start with the query first" do
+  test "suggests titles with the best matches first" do
     @user.posts.create!(title: "Rails guide", content: "Body")
     @user.posts.create!(title: "Learning Rails", content: "Body")
+    @user.posts.create!(title: "Handrails", content: "Body")
     @user.posts.create!(title: "Other", content: "About Rails")
 
     get suggestions_posts_path(q: "rail")
-    assert_equal [ "Rails guide", "Learning Rails" ], json.pluck("title")
+    assert_equal [ "Rails guide", "Learning Rails", "Handrails" ], json.pluck("title")
     assert_equal %w[id title], json.first.keys
     get suggestions_posts_path(q: " ")
     assert_equal [], json

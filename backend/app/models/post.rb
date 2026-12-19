@@ -25,14 +25,20 @@ class Post < ApplicationRecord
       end
     end
 
-    # Posts for the predictive search, with titles that start with the query first
+    # Posts for the predictive search, best matches first: titles that
+    # start with the query, then titles with a word that starts with it
     def suggest(query)
       words = words_in(query)
       return none if words.empty?
 
-      starts_with = arel_table[:title].matches("#{sanitize_sql_like(words.join(" "))}%", "\\")
+      phrase = sanitize_sql_like(words.join(" "))
+      title = arel_table[:title]
+      rank = Arel::Nodes::Case.new
+        .when(title.matches("#{phrase}%", "\\"), 0)
+        .when(title.matches("% #{phrase}%", "\\"), 1)
+        .else(2)
       words.reduce(all) { |posts, word| posts.where(contains(:title, word)) }
-        .order(Arel::Nodes::Case.new.when(starts_with, 0).else(1)).newest_first.limit(MAX_SUGGESTIONS)
+        .order(rank).newest_first.limit(MAX_SUGGESTIONS)
     end
 
     private

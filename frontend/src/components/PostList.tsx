@@ -28,7 +28,7 @@ function PostList() {
   const query = params.get("q") ?? "";
   const page = Number(params.get("page")) || 1;
 
-  const [result, setResult] = useState<PostPage | null>(null);
+  const [result, setResult] = useState<(PostPage & { query: string }) | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [removing, setRemoving] = useState<number[]>([]);
@@ -37,7 +37,8 @@ function PostList() {
     const controller = new AbortController();
     fetchPosts({ query, page }, controller.signal)
       .then((loaded) => {
-        setResult(loaded);
+        // Kept with its query: the old result stays on screen while the next one loads.
+        setResult({ ...loaded, query });
         setError(null);
       })
       .catch((reason: unknown) => {
@@ -75,8 +76,8 @@ function PostList() {
               {!error && !result && "Loading posts…"}
               {!error && result && (
                 <>
-                  {result.total} {query ? "result" : "post"}
-                  {result.total === 1 ? "" : "s"} {query ? `for “${query}”` : "· sorted by newest"}{" "}
+                  {result.total} {result.query ? "result" : "post"}
+                  {result.total === 1 ? "" : "s"} {result.query ? `for “${result.query}”` : "· sorted by newest"}{" "}
                   <span className="live">Live API</span>
                 </>
               )}
@@ -105,7 +106,7 @@ function PostList() {
           {posts?.length === 0 && (
             <div className="empty">
               <PostImage url={null} />
-              {query ? (
+              {result?.query ? (
                 <>
                   <h3>No posts found</h3>
                   <p>Try other words, or fewer of them.</p>

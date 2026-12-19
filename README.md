@@ -16,6 +16,22 @@ The frontend and backend live together in this repository under `frontend/` and 
 - Pagination, with the search and the page kept in the URL
 - Animated, responsive design that respects the reduced motion setting
 
+## Screenshots
+
+<table>
+  <tr>
+    <th>Top page</th>
+    <th>Login / Sign-up</th>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/top-page.png" alt="Top page"></td>
+    <td width="50%" valign="top">
+      <img src="docs/login.png" alt="Login"><br><br>
+      <img src="docs/signup.png" alt="Sign-up">
+    </td>
+  </tr>
+</table>
+
 ## Stack
 
 | | Stack |

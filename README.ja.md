@@ -16,6 +16,22 @@ React(TypeScript)のフロントエンドと、Rails の API モードで作っ�
 - ページ分割。検索語とページは URL に残る
 - アニメーションつきのレスポンシブデザイン(視差効果を減らす設定にも対応)
 
+## 画面
+
+<table>
+  <tr>
+    <th>トップページ</th>
+    <th>ログイン / ユーザー登録</th>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/top-page.png" alt="トップページ"></td>
+    <td width="50%" valign="top">
+      <img src="docs/login.png" alt="ログイン"><br><br>
+      <img src="docs/signup.png" alt="ユーザー登録">
+    </td>
+  </tr>
+</table>
+
 ## 技術
 
 | | 技術 |

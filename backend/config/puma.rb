@@ -22,8 +22,12 @@ end
 # terminating a worker in development environments.
 worker_timeout 3600 if ENV.fetch("RAILS_ENV", "development") == "development"
 
-# Specifies the `port` that Puma will listen on to receive requests; default is 3000.
+# Specifies the `port` that Puma will listen on to receive requests; default is 5001.
 port ENV.fetch("PORT") { 5001 }
+
+# Reject request bodies that are clearly larger than the 5 MB image limit before
+# Rails parses them.
+http_content_length_limit 6 * 1024 * 1024
 
 # Specifies the `environment` that Puma will run in.
 environment ENV.fetch("RAILS_ENV") { "development" }

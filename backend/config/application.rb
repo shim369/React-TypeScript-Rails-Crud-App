@@ -32,6 +32,7 @@ module Backend
     config.active_storage.variant_processor = :disabled
     config.active_storage.analyzers = []
     config.active_storage.previewers = []
+    config.active_storage.draw_routes = false
 
     # Settings from the environment (see .env.example). The fallbacks are for
     # local use only: production fails on boot when a variable is missing.

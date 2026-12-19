@@ -19,5 +19,9 @@ group :development, :test do
   # Loads backend/.env (see config/boot.rb)
   gem "dotenv"
 
+  # Security checks: bin/brakeman and bin/bundler-audit
+  gem "brakeman", require: false
+  gem "bundler-audit", require: false
+
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
 end
